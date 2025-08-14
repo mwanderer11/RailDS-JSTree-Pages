@@ -1,0 +1,417 @@
+.container {
+    background-color: #a0a0a0;
+    padding: 16px;
+    margin: 15px auto;
+    border-radius: 10px;
+    text-align: center;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 10px;
+    background-color: #f4f4f4;
+}
+
+h1 {
+    color: #333;
+    font-size: 20px;
+    margin-bottom: 5px;
+}
+
+h2 {
+    color: #555;
+    font-size: 16px;
+    margin: 5px 0;
+}
+
+th {
+    color: #555;
+    font-size: 13px;
+    margin: 5px 0;
+}
+
+.h2-style {
+    color: #555;
+    font-weight: bold;
+    font-size: 16px;
+    margin: 5px 0;
+}
+
+.card {
+    background-color: #fff;
+    padding: 15px;
+    margin: 15px auto;
+    max-width: 500px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Modal styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1001;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: 15% auto;
+    padding: 15px;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 400px;
+    border-radius: 5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover, .close:focus {
+    color: #000;
+    outline: 2px solid #4CAF50;
+}
+
+form label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+form select, form input {
+    width: 100%;
+    padding: 5px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+}
+
+button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 16px;
+    margin: 10px 0;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+form button:nth-child(1) {
+    background-color: #28a745;
+    color: white;
+}
+
+form button:nth-child(2) {
+    background-color: #dc3545;
+    color: white;
+}
+
+form button:nth-child(3) {
+    background-color: #6c757d;
+    color: white;
+}
+
+form button:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+form button:focus {
+    outline: 2px solid #4CAF50;
+}
+
+form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background-color: #ccc;
+    color: #666;
+}
+
+/* Configure Modal specific styles */
+#configure-modal form select, #configure-modal form input {
+    margin-top: 5px;
+    padding: 5px;
+    width: 100%;
+}
+
+#configure-modal form button {
+    margin-top: 10px;
+}
+
+/* IP Socket Modal specific styles */
+#ip-socket-modal form label {
+    display: inline-block;
+    width: 100px;
+    margin-bottom: 5px;
+}
+
+#ip-socket-modal form input, #ip-socket-modal form select {
+    width: 200px;
+    padding: 5px;
+    margin-bottom: 5px;
+}
+
+/* Serial Config Modal specific styles */
+#serial-config-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#serial-config-modal .modal-content {
+    max-height: 70vh;
+    overflow-y: auto;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+#serial-config-modal .serial-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+#serial-config-modal form label {
+    margin-bottom: 2px;
+    font-size: 12px;
+    color: #333;
+}
+
+#serial-config-modal form select, #serial-config-modal form input[type="number"], #serial-config-modal form input[type="text"] {
+    margin-bottom: 0;
+    padding: 4px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #f8f8f8;
+    font-size: 12px;
+}
+
+#serial-config-modal form select:hover {
+    background: #f0f0f0;
+}
+
+#serial-config-modal .radio-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+#serial-config-modal .radio-group label {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+    font-size: 12px;
+}
+
+#serial-config-modal .radio-group input[type="radio"] {
+    margin-right: 4px;
+    width: auto;
+}
+
+#serial-config-modal .serial-form-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+#serial-config-modal .serial-form-buttons button {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+#serial-config-modal .loading-spinner {
+    display: none;
+    font-size: 12px;
+    color: #4CAF50;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+#serial-config-modal .loading-spinner::before {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #4CAF50;
+    border-top: 2px solid transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-right: 3px;
+    vertical-align: middle;
+}
+
+/* Serial Terminal styles */
+.serial-terminal-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
+    position: relative;
+    background-color: #f5f5f5;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.serial-terminal {
+    flex: 1;
+    background-color: #000;
+    color: #fff;
+    font-family: monospace;
+    font-size: 14px;
+    padding: 10px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    max-height: calc(100vh - 100px);
+    box-sizing: border-box;
+}
+
+.serial-input-area {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+}
+
+#terminal-input {
+    flex: 1;
+    padding: 5px;
+    font-family: monospace;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+#terminal-input:focus {
+    outline: 2px solid #4CAF50;
+}
+
+.close-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    cursor: pointer;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    padding: 5px 10px;
+    font-size: 12px;
+    z-index: 1000;
+}
+
+.close-btn:hover {
+    background-color: #c82333;
+}
+
+.close-btn:focus {
+    outline: 2px solid #4CAF50;
+}
+
+.toggle-btn {
+    position: absolute;
+    top: 5px;
+    right: 70px;
+    cursor: pointer;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    padding: 5px 10px;
+    font-size: 12px;
+    z-index: 1000;
+}
+
+.toggle-btn:hover {
+    background-color: #0056b3;
+}
+
+.toggle-btn:focus {
+    outline: 2px solid #4CAF50;
+}
+
+.port-config-status {
+    position: absolute;
+    top: 5px;
+    left: 10px;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background-color: #6c757d;
+    color: #fff;
+}
+
+.port-config-status.configured {
+    background-color: #28a745;
+}
+
+.serial-terminal-container .loading-spinner {
+    display: none;
+    font-size: 12px;
+    color: #4CAF50;
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 1000;
+}
+
+.serial-terminal-container .loading-spinner::before {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #4CAF50;
+    border-top: 2px solid transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-right: 3px;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+#config-table {
+    width: auto;
+}
+
+#config-table input:disabled {
+    background-color: #e0e0e0;
+    color: #666;
+    cursor: not-allowed;
+    border-width: thin;
+}
+
+#edit-config-btn {
+    margin-top: 10px;
+    padding: 5px 10px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+#edit-config-btn:hover {
+    background-color: #45a049;
+}
+
+#edit-config-btn:focus {
+    outline: 2px solid #4CAF50;
+}
