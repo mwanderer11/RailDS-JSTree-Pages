@@ -1,0 +1,5 @@
+html templates. 
+
+- index.html contains the tree and the scripts for it
+- details.html contains the right side of the screen that is inside the iframe
+- moxa.html is a wip to display details for finding moxa
