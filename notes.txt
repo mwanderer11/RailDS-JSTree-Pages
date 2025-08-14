@@ -1,0 +1,13 @@
+- lots of node types
+    - right side asks what type of node 
+    - every node has different stuff you need to configure for it
+
+- right click for sub menu to add/delete node (DONE)
+- work on UI 
+
+- manufacturers predefined list for something like switch machine
+- prepopulated dynamically generated system as creating assets with different types
+
+- Discover functionality (In progress)
+    1. locally turn on, name, ip address, registration process
+    2. make a call to moxa that pulls back config info
