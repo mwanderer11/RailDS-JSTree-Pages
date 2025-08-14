@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 30px;
+        }
+
+        #controls {
+            margin-bottom: 10px;
+        }
+
+        #add_node_btn {
+            padding: 6px 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #add_node_btn:hover {
+            background-color: #0056b3;
+        }
+
+        #delete_node_btn {
+            padding: 6px 12px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #delete_node_btn:hover {
+            background-color: #c82333;
+        }
+
+        #tree-container { border: 1px solid #ccc; padding: 10px; width: 85%; }
+
+        #tree_data li.jstree-closed > .jstree-anchor::before {
+            content: "+";
+            display: inline-block;
+            font-weight: bold;
+            margin-right: 5px;
+            color: #007bff; /* Set to a neutral color */
+            cursor: pointer; 
+        }
+
+        #tree_data li.jstree-open > .jstree-anchor::before {
+            content: "-";
+            display: inline-block;
+            font-weight: bold;
+            margin-right: 5px;
+            color: #007bff; /* Set to a neutral color */
+            cursor: pointer;
+        }
+
+    /* Remove underline and default link color from jsTree nodes */
+    #tree_data a {
+        text-decoration: none;
+        color: #333; /* Set to a neutral color */
+        font-weight: normal;
+    }
+
+    /* Optional: style selected node */
+    #tree_data .jstree-clicked {
+        background-color: #007bff;
+        color: white;
+        border-radius: 4px;
+    }
+
+    /* Hover effect */
+    #tree_data a:hover {
+        background-color: #e2e6ea;
+        color: #000;
+    }
+
+    .jstree ul {
+        list-style-type: none;
+        padding-left: 1em;
+        margin-left: 0;
+    }
+
+    #right-content {
+        padding: 10px;
+        width: 1300px;
+        height: 100%;
+    }
+
+    jstree-computer {
+    background-image: url('/static/icons/computer.png');
+    background-size: 16px 16px;
+}
+
+.jstree-sensor {
+    background-image: url('/static/icons/sensor.png');
+    background-size: 16px 16px;
+}
+
+.vakata-context {
+    position: absolute !important;
+    z-index: 9999; /* Above everything else */
+}
+
+.vakata-context {
+    border: 1px solid #ccc;
+    background: #fff;
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+    box-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+}
+
+    </style>
+</head>
+<body style="margin: 0;">
+
+    <div style="display: flex; height: 100vh;">
+        <div style="width: 45%; padding: 30px;">
+            <!--Left side dropdown content-->
+            <div id="controls">
+                <label for="node_type_select">Select Node Type:</label>
+                <select id="node_type_select">
+                        <option value="line">Line</option>
+                        <option value="location">Location</option>
+                        <option value="moxa">Moxa</option>
+                        <option value="sensor">Sensor</option>
+                </select>
+
+                <button id="add_node_btn">+ Add Node</button>
+                <button id="delete_node_btn">- Delete Node</button>
+                </div>
+
+                <div id="tree-container">
+                    <div id="tree_data"></div>
+                </div>
+        </div>
+        <div style="flex-grow: 1; padding: 30px;">
+                <!--Right side content-->
+                <div id="right-content">
+                    <iframe id="content_frame" src="" style="width: 70%; height: 500px; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Load jQuery from CDN -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Load jsTree from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/jstree@3.3.12/dist/jstree.min.js"></script>
+    <script src="app.js"></script>
+
+   <script>
+    let tree_data = [];
+
+    function fetchTreeAndUpdate() {
+        fetch('http://127.0.0.1:5000/tree_data')
+            .then(response => response.json())
+            .then(data => {
+                tree_data = data;
+        
+                // If jsTree is already initialized, update it
+                if ($('#tree_data').jstree(true)) {
+                    $('#tree_data').jstree(true).settings.core.data = tree_data;
+                    $('#tree_data').jstree(true).refresh();
+                } else {
+                    // Initialize jsTree if not already done
+                    $('#tree_data').jstree({
+                        'core': {
+                            'data': tree_data,
+                            'check_callback': true,
+                            'multiple': false,
+                            'dblclick_toggle': false,
+                        },
+                        'plugins': ["contextmenu", "dnd", "search", 'types'],
+                        'themes': {
+                            'dots': false,
+                            'icons' : true
+                        },
+                        'types': {
+                            'line': {
+                                'icon': 'jstree-file'
+                            },
+                            'location': {
+                                'icon': 'jstree-folder'
+                            },
+                            'moxa': {
+                                'icon': 'jstree-computer'
+                            },
+                            'sensor': {
+                                'icon': 'jstree-sensor'
+                            },
+                        },
+                        'contextmenu': {
+                            items: function (node) {
+                                var tree = $('#tree_data').jstree(true);
+                                return {
+                                    create: {
+                                        label: "Add", 
+                                        action: false,
+                                        submenu: {
+                                            line: {
+                                                label: "Line",
+                                                action: function () {
+                                                    createNodeOfType('line', '#');
+                                                }
+                                            },
+                                            location: {
+                                                label: "Location",
+                                                action: function () {
+                                                    createNodeOfType('location', node);
+                                                }
+                                            },
+                                            moxa: {
+                                                label: "Moxa",
+                                                action: function () {
+                                                    createNodeOfType('moxa', node);
+                                                }
+                                            },
+                                            sensor: {
+                                                label: "Sensor",
+                                                action: function () {
+                                                    createNodeOfType('sensor', node);
+                                                }
+                                            }
+                                        }
+                                    },
+                                    delete: {
+                                        label: "Delete",
+                                        action: function () {
+                                            deleteNode(node);
+                                        }
+                                    }
+                                };
+                            },
+                            position: function (data, x, y) {
+                                // Force it to pop up exactly at the mouse position
+                                data.css({
+                                    left: x + 'px',
+                                    top:  y + 'px'
+                                });
+                            }
+                        }
+                    });
+                }
+            })
+            .catch(error => console.error('Error fetching tree data:', error));
+    }
+
+    $(function() {
+        fetchTreeAndUpdate(); // Initial fetch + tree setup
+    });
+
+    $('#tree_data').on('click', '.jstree-anchor', function(e) {
+        $(this).jstree(true).toggle_node(this);
+    });
+
+    $('#tree_data').on("select_node.jstree", function (e, data) {
+        const id = data.node.id;
+        if (id && id !== "#") {
+            const url = `/details/${id}`;
+            document.getElementById('content_frame').src = url;
+        } else {
+            document.getElementById('content_frame').src = ""; // Clear frame if no valid node selected
+        }
+    });
+
+     function addNode(newNode) {
+            fetch('/add_node', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({node: newNode})
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Refresh the tree after adding a node
+                fetchTreeAndUpdate();
+        })
+        .catch(error => console.error('Error clearing data:', error));
+    }
+
+    $('#delete_node_btn').on('click', function () {
+        const tree = $('#tree_data').jstree(true);
+        const selected = tree.get_selected();
+
+        deleteNode(selected);
+    });
+
+    function deleteNode(selected) {
+        const tree = $('#tree_data').jstree(true);
+         if (selected.length === 0) {
+            alert("Please select a node to delete.");
+            return;
+        }
+
+        if (confirm("Are you sure you want to delete the selected node?")) {
+            tree.delete_node(selected);
+            // Optionally, send a request to the server to delete the node
+            fetch('/delete_node', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: selected[0] })
+            });
+        }
+
+        fetchTreeAndUpdate(); // Refresh tree after deletion
+    };
+
+   $('#add_node_btn').on('click', function () {
+    const selectedType = $('#node_type_select').val(); 
+    createNodeOfType(selectedType)
+});
+
+
+function createNodeOfType(selectedType, parentNodeId = null) {
+    const tree = $('#tree_data').jstree(true);
+    const selected = parentNodeId ? [parentNodeId] : tree.get_selected();
+    const parent = selected.length ? selected[0] : '#';
+    const parentNode = selected.length ? tree.get_node(selected[0]) : null;
+
+    if (selectedType === "moxa") {
+        if (!parentNode || parentNode.type !== 'location') {
+            alert("Please select a location node to add a moxa.");
+            return;
+        }
+    } else if (selectedType === "sensor") {
+        if (!parentNode || parentNode.type !== 'moxa') {
+            alert("Please select a moxa node to add a sensor.");
+            return;
+        }
+    } else if (selectedType === "location") {
+        if (!parentNode || parentNode.type !== 'line') {
+            alert("Please select a line node to add a location.");
+            return;
+        }
+    }
+
+    const typeTextMap = {
+        'line': 'Line',
+        'location': 'Location',
+        'sensor': 'Sensor',
+        'moxa': 'Moxa'
+    };
+
+    const newNodeId = tree.create_node(parent, {
+        text: typeTextMap[selectedType],
+        type: selectedType
+    });
+
+    if (newNodeId) {
+        tree.edit(newNodeId);
+        $('#tree_data').one('rename_node.jstree', function (e, data) {
+            const renamedNode = data.node;
+
+            if (
+                renamedNode.text === "Sensor" ||
+                renamedNode.text === "Location" ||
+                renamedNode.text === "Line"
+            ) {
+                alert("Node not added, no name provided");
+                return;
+            }
+
+            const newNodeData = {
+                id: renamedNode.id,
+                parent: renamedNode.parent,
+                text: renamedNode.text,
+                type: renamedNode.type
+            };
+
+            addNode(newNodeData);
+            fetchTreeAndUpdate();
+        });
+    }
+}
+    /*
+        // Save on rename
+        $('#tree').on('rename_node.jstree', function (e, data) {
+            fetch('/add_node', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    id: data.node.id,
+                    parent: data.node.parent,
+                    text: data.text
+                })
+            }).then(res => {
+                if (!res.ok) {
+                    alert("Failed to save node");
+                }
+            });
+        }); */
+
+    document.querySelectorAll('.tree-node').forEach(node => {
+        node.addEventListener('click', function () {
+            const url = this.getAttribute('data-url');
+            if (url) {
+                document.getElementById('content_frame').src = url;
+            }
+        });
+    });
+</script>
+</body>
+</html>

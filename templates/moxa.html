@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h3>Device discovery</h3>
+    <button type="button" id="discover-button" onClick="discoverMoxa()">
+        Discover Moxa Devices</button>
+
+    <div id="container"></div>
+
+    <button type="button" id="done" onClick="location.reload()">
+        Done</button>
+
+    <script>
+        const container = document.getElementById('container');
+        for (let i = 0; i < devices.length; i++) {
+            const device = document.createElement('div');
+            device.innerHTML = `
+                <span>
+                    <p>IP address: </p>
+                    <p> {{ devices[i] }} </p>
+                </span>
+                <button type='button' onClick="connectMoxa('{{ devices[i] }}')">Connect</button>
+            `;
+            container.appendChild(device);
+        }
+
+        function discoverMoxa() {
+            fetch('/discover_moxa')
+            .then(response => {
+                if (response.ok) {
+                    alert("Moxa devices discovered successfully.");
+                }
+                else {
+                    alert("Failed to discover Moxa devices.");
+                }
+            })
+            .catch(error => console.error("Error discovering Moxa devices:", error));
+            location.reload();
+        }
+
+        function connectMoxa(ipAddress) {
+            fetch('/connect_moxa', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ ip: ipAddress })
+            })
+             .then(response => {
+                    if (response.ok) {
+                        response.json().then(data => {
+                            if(data.success) {
+                                alert("Connected to moxa");
+                            }
+                            else {
+                                alert("Failed to connect to moxa");
+                            }
+                        });
+                    } else {
+                        alert("Failed to connect to moxa");
+                    }
+                })
+                 .catch(error => console.error("Error connecting to moxa:", error));
+            }
+
+    </script>    
+    </body>
+</html>
